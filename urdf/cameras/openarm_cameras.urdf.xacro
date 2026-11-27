@@ -23,13 +23,13 @@
   <xacro:arg name="head_enabled" default="true" />
 
   <!-- 左腕攝像頭 D405 參數 -->
-  <xacro:arg name="left_parent" default="openarm_left_link7" />
+  <xacro:arg name="left_parent" default="openarm_left_ee_base_link" />
   <xacro:arg name="left_xyz" default="0.04 0 0" />
   <xacro:arg name="left_rpy" default="0 1.5708 0" />
   <xacro:arg name="left_enabled" default="true" />
 
   <!-- 右腕攝像頭 D405 參數 -->
-  <xacro:arg name="right_parent" default="openarm_right_link7" />
+  <xacro:arg name="right_parent" default="openarm_right_ee_base_link" />
   <xacro:arg name="right_xyz" default="0.04 0 0" />
   <xacro:arg name="right_rpy" default="0 1.5708 0" />
   <xacro:arg name="right_enabled" default="true" />

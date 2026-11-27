@@ -15,6 +15,11 @@
 cmake_minimum_required(VERSION 3.8)
 project(openarm_description)
 
+# Keep directory symlinks as links when ament scans files for a symlink
+# install. This must precede find_package(ament_cmake), which registers that
+# scan.
+install(CODE "cmake_policy(SET CMP0009 NEW)")
+
 find_package(ament_cmake REQUIRED)
 
 if(BUILD_TESTING)
@@ -27,9 +32,14 @@ if(BUILD_TESTING)
   # a copyright and license is added to all source files
   set(ament_cmake_cpplint_FOUND TRUE)
   ament_lint_auto_find_test_dependencies()
+  find_package(ament_cmake_pytest REQUIRED)
+  ament_add_pytest_test(model_contracts test TIMEOUT 180)
 endif()
 
-install(DIRECTORY launch meshes rviz urdf config
-        DESTINATION share/${PROJECT_NAME})
+foreach(install_dir assets config launch meshes presets rviz scripts urdf)
+  if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${install_dir}")
+    install(DIRECTORY ${install_dir} DESTINATION share/${PROJECT_NAME})
+  endif()
+endforeach()
 
 ament_package()

@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+OY Motor OpenArm 2.0 unified URDF entry point.
+Wraps assets/common/robot.xacro and forwards OY runtime launch parameters
+(gravity compensation, payload, dex_hand, gripper direction/offset, CAN IO rate)
+into OpenArm_oyHW <ros2_control> hardware parameters without replacing the
+unified plugin when use_fake_hardware:=true.
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:include filename="$(find openarm_description)/assets/common/robot.xacro" />
+
+  <xacro:arg name="robot_preset" default="v2/oy_bimanual" />
+  <xacro:arg name="emit_grasp_frame" default="true" />
+
+  <xacro:arg name="ros2_control" default="true" />
+  <xacro:arg name="fake_sensor_commands" default="false" />
+  <xacro:arg name="use_fake_hardware" default="false" />
+  <xacro:arg name="can_interface" default="" />
+  <xacro:arg name="left_can_interface" default="" />
+  <xacro:arg name="right_can_interface" default="" />
+  <xacro:arg name="can_fd" default="" />
+  <xacro:arg name="hardware_config" default="" />
+
+  <!-- OY runtime hardware parameters (empty string preserves preset default) -->
+  <xacro:arg name="hand_type" default="" />
+  <xacro:arg name="gravity_compensation" default="" />
+  <xacro:arg name="gravity_compensation_scale" default="" />
+  <xacro:arg name="payload_mass" default="" />
+  <xacro:arg name="payload_com_x" default="" />
+  <xacro:arg name="payload_com_y" default="" />
+  <xacro:arg name="payload_com_z" default="" />
+  <xacro:arg name="can_io_rate" default="" />
+  <xacro:arg name="ae_status_rate" default="" />
+  <xacro:arg name="dex_hand_speed" default="" />
+  <xacro:arg name="dex_hand_write_rate" default="" />
+  <xacro:arg name="dex_hand_poll_divider" default="" />
+  <xacro:arg name="left_dex_hand_can_id" default="" />
+  <xacro:arg name="left_dex_hand_master_id" default="" />
+  <xacro:arg name="right_dex_hand_can_id" default="" />
+  <xacro:arg name="right_dex_hand_master_id" default="" />
+  <xacro:arg name="gripper_direction" default="" />
+  <xacro:arg name="gripper_zero_offset" default="" />
+  <xacro:arg name="left_gripper_direction" default="" />
+  <xacro:arg name="left_gripper_zero_offset" default="" />
+  <xacro:arg name="right_gripper_direction" default="" />
+  <xacro:arg name="right_gripper_zero_offset" default="" />
+
+  <xacro:property name="oy_shared_raw" value="${dict(
+    hand_type='$(arg hand_type)',
+    gravity_compensation='$(arg gravity_compensation)',
+    gravity_compensation_scale='$(arg gravity_compensation_scale)',
+    payload_mass='$(arg payload_mass)',
+    payload_com_x='$(arg payload_com_x)',
+    payload_com_y='$(arg payload_com_y)',
+    payload_com_z='$(arg payload_com_z)',
+    can_io_rate='$(arg can_io_rate)',
+    ae_status_rate='$(arg ae_status_rate)',
+    dex_hand_speed='$(arg dex_hand_speed)',
+    dex_hand_write_rate='$(arg dex_hand_write_rate)',
+    dex_hand_poll_divider='$(arg dex_hand_poll_divider)')}" lazy_eval="false" />
+  <xacro:property name="oy_shared" value="${dict([(k, v) for k, v in oy_shared_raw.items() if v != ''])}" lazy_eval="false" />
+
+  <xacro:property name="oy_single_raw" value="${dict(
+    gripper_direction='$(arg gripper_direction)',
+    gripper_zero_offset='$(arg gripper_zero_offset)')}" lazy_eval="false" />
+  <xacro:property name="oy_left_raw" value="${dict(
+    dex_hand_can_id='$(arg left_dex_hand_can_id)',
+    dex_hand_master_id='$(arg left_dex_hand_master_id)',
+    gripper_direction='$(arg left_gripper_direction)',
+    gripper_zero_offset='$(arg left_gripper_zero_offset)')}" lazy_eval="false" />
+  <xacro:property name="oy_right_raw" value="${dict(
+    dex_hand_can_id='$(arg right_dex_hand_can_id)',
+    dex_hand_master_id='$(arg right_dex_hand_master_id)',
+    gripper_direction='$(arg right_gripper_direction)',
+    gripper_zero_offset='$(arg right_gripper_zero_offset)')}" lazy_eval="false" />
+
+  <xacro:property name="oy_extra_parameters" value="${dict(
+    openarm_hardware_interface=dict(oy_shared, **dict([(k, v) for k, v in oy_single_raw.items() if v != ''])),
+    openarm_left_hardware_interface=dict(oy_shared, **dict([(k, v) for k, v in oy_left_raw.items() if v != ''])),
+    openarm_right_hardware_interface=dict(oy_shared, **dict([(k, v) for k, v in oy_right_raw.items() if v != ''])))}" lazy_eval="false" />
+
+  <xacro:openarm_robot robot_preset="$(arg robot_preset)"
+    emit_grasp_frame="$(arg emit_grasp_frame)"
+    ros2_control="$(arg ros2_control)"
+    use_fake_hardware="$(arg use_fake_hardware)"
+    fake_sensor_commands="$(arg fake_sensor_commands)"
+    can_interface="$(arg can_interface)"
+    left_can_interface="$(arg left_can_interface)"
+    right_can_interface="$(arg right_can_interface)"
+    can_fd="$(arg can_fd)"
+    extra_parameters="${oy_extra_parameters}"
+    hardware_config="$(arg hardware_config)" />
+
+  <xacro:attribute name="name" value="${robot_name}" />
+
+</robot>
