@@ -23,7 +23,7 @@
     <link name="${connected_to}" />
     <joint name="${prefix}${connected_to}_joint" type="fixed">
     <parent link="${connected_to}" />
-    <child link="${prefix}link0" />
+    <child link="${'body_link0' if no_prefix else prefix + 'link0'}" />
     <origin xyz="${xyz}" rpy="${rpy}" />
     </joint>
     </xacro:unless>

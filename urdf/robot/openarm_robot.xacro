@@ -70,6 +70,10 @@
 
     <xacro:property name="arm_prefix_modified" value="${'' if arm_prefix == '' else arm_prefix + '_'}" />
     <xacro:property name="body_prefix_modified" value="${'' if body_prefix == '' else body_prefix + '_'}" />
+    <xacro:property name="single_arm_link7" value="${('' if no_prefix else 'openarm_' + arm_prefix_modified) + 'link7'}" />
+    <xacro:property name="gripper_enabled" value="${hand and (ee_type == 'openarm_hand' or ee_type == 'both')}" />
+    <xacro:property name="dex_hand_enabled" value="${ee_type == 'rohand' or ee_type == 'both'}" />
+    <xacro:property name="resolved_hand_type" value="${hand_type if hand_type != '' else ('both' if gripper_enabled and dex_hand_enabled else 'gripper' if gripper_enabled else 'dex_hand' if dex_hand_enabled else 'none')}" />
 
     <xacro:if value="${bimanual}">
 
@@ -91,7 +95,7 @@
         arm_prefix="left_"
         no_prefix="false"
         description_pkg="openarm_description"
-        connected_to="openarm_body_link0"
+        connected_to="${'body_link0' if no_prefix else 'openarm_body_link0'}"
         xyz="${left_arm_base_xyz}"
         rpy="${left_arm_base_rpy}"
         joint_limits="${joint_limits}"
@@ -107,7 +111,7 @@
         arm_prefix="right_"
         no_prefix="false"
         description_pkg="openarm_description"
-        connected_to="openarm_body_link0"
+        connected_to="${'body_link0' if no_prefix else 'openarm_body_link0'}"
         xyz="${right_arm_base_xyz}"
         rpy="${right_arm_base_rpy}"
         joint_limits="${joint_limits}"
@@ -128,7 +132,7 @@
             left_arm_prefix="${left_arm_prefix}"
             right_arm_prefix="${right_arm_prefix}"
             hand="${hand}"
-            hand_type="${hand_type}"
+            hand_type="${resolved_hand_type}"
             dex_hand_speed="${dex_hand_speed}"
             dex_hand_write_rate="${dex_hand_write_rate}"
             dex_hand_poll_divider="${dex_hand_poll_divider}"
@@ -144,7 +148,7 @@
         </xacro:if>
 
         <!-- 末端显示分发（bimanual）：ee_type ∈ {openarm_hand, both} 显示夹爪 -->
-        <xacro:if value="${hand and (ee_type == 'openarm_hand' or ee_type == 'both')}">
+        <xacro:if value="${gripper_enabled}">
             <xacro:openarm_hand
                 connected_to="openarm_left_link7"
                 arm_type="${arm_type}"
@@ -174,7 +178,7 @@
         </xacro:if>
 
         <!-- 末端显示分发（bimanual）：ee_type ∈ {rohand, both} 显示灵巧手 -->
-        <xacro:if value="${ee_type == 'rohand' or ee_type == 'both'}">
+        <xacro:if value="${dex_hand_enabled}">
             <xacro:rohand
                 connected_to="openarm_left_link7"
                 arm_prefix="left_"
@@ -207,6 +211,7 @@
         joint_limits="${joint_limits}"
         kinematics="${kinematics}"
         kinematics_link="${kinematics_link}"
+        kinematics_offset="${kinematics_offset}"
         inertials="${inertials}"
         connected_to=""
         link7_mesh_suffix="${'_no8' if ee_type == 'rohand' else ''}"
@@ -217,11 +222,12 @@
         <xacro:openarm_arm_ros2_control
             arm_type="${arm_type}"
             arm_prefix="${arm_prefix_modified}"
+            joint_prefix="${'' if no_prefix else 'openarm_'}"
             can_interface="${can_interface}"
             use_fake_hardware="${use_fake_hardware}"
             fake_sensor_commands="${fake_sensor_commands}"
             hand="${hand}"
-            hand_type="${hand_type}"
+            hand_type="${resolved_hand_type}"
             dex_hand_speed="${dex_hand_speed}"
             dex_hand_write_rate="${dex_hand_write_rate}"
             dex_hand_poll_divider="${dex_hand_poll_divider}"
@@ -238,13 +244,12 @@
         </xacro:if>
 
         <!-- 末端显示分发（单臂）：ee_type ∈ {openarm_hand, both} 显示夹爪 -->
-        <xacro:if value="${hand and (ee_type == 'openarm_hand' or ee_type == 'both')}">
+        <xacro:if value="${gripper_enabled}">
         <xacro:property name="special_connection" value="$(arg special_connection)" />
-        <!-- <xacro:property name="connection" value="${special_connection if special_connection != '' else arm_type + '_link7'}" /> -->
-        <xacro:property name="connection" value="${special_connection if special_connection != '' else 'openarm' + '_link7'}" />
+        <xacro:property name="connection" value="${arm_prefix_modified + special_connection if special_connection != '' else single_arm_link7}" />
 
         <xacro:openarm_hand
-            connected_to="${arm_prefix_modified}${connection}"
+            connected_to="${connection}"
             arm_type="${arm_type}"
             arm_prefix="${arm_prefix_modified}"
             ee_type="openarm_hand"
@@ -258,9 +263,9 @@
         </xacro:if>
 
         <!-- 末端显示分发（单臂）：ee_type ∈ {rohand, both} 显示灵巧手 -->
-        <xacro:if value="${ee_type == 'rohand' or ee_type == 'both'}">
+        <xacro:if value="${dex_hand_enabled}">
             <xacro:rohand
-                connected_to="${arm_prefix_modified}openarm_link7"
+                connected_to="${single_arm_link7}"
                 arm_prefix="${arm_prefix_modified}"
                 side="$(arg rohand_side)"
                 ee_inertials="${xacro.load_yaml('$(find openarm_description)/config/hand/rohand/$(arg rohand_side)/inertials.yaml')}"

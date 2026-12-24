@@ -74,17 +74,6 @@
   <xacro:arg name="dex_hand_write_rate" default="30.0" />
   <xacro:arg name="dex_hand_poll_divider" default="2" />
 
-  <xacro:property name="eff_hand_type" value="$(arg hand_type)"/>
-  <xacro:if value="$(eval hand_type == '' and ee_type == 'openarm_hand')">
-    <xacro:property name="eff_hand_type" value="gripper"/>
-  </xacro:if>
-  <xacro:if value="$(eval hand_type == '' and ee_type == 'rohand')">
-    <xacro:property name="eff_hand_type" value="dex_hand"/>
-  </xacro:if>
-  <xacro:if value="$(eval hand_type == '' and ee_type == 'both')">
-    <xacro:property name="eff_hand_type" value="both"/>
-  </xacro:if>
-
   <xacro:openarm_robot
   arm_type="oy"
   body_type="oy"
@@ -99,7 +88,7 @@
   ee_kinematics_link="${xacro.load_yaml('$(find openarm_description)/config/hand/openarm_hand/kinematics_link.yaml')}"
   hand="$(arg hand)"
   ee_type="$(arg ee_type)"
-  hand_type="${eff_hand_type}"
+  hand_type="$(arg hand_type)"
   dex_hand_speed="$(arg dex_hand_speed)"
   dex_hand_write_rate="$(arg dex_hand_write_rate)"
   dex_hand_poll_divider="$(arg dex_hand_poll_divider)"

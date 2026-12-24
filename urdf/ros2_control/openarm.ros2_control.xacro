@@ -15,6 +15,7 @@
              dex_hand_poll_divider:=2
              gazebo_effort:=^|false
              arm_prefix:=''
+             joint_prefix:='openarm_'
              bimanual:=false
              can_fd:=^|false
              gravity_compensation:=true
@@ -106,16 +107,34 @@
         </joint>
       </xacro:macro>
 
-      <xacro:configure_joint joint_name="openarm_${arm_prefix}joint1" initial_position="0.0"/>
-      <xacro:configure_joint joint_name="openarm_${arm_prefix}joint2" initial_position="0.0"/>
-      <xacro:configure_joint joint_name="openarm_${arm_prefix}joint3" initial_position="0.0"/>
-      <xacro:configure_joint joint_name="openarm_${arm_prefix}joint4" initial_position="0.0"/>
-      <xacro:configure_joint joint_name="openarm_${arm_prefix}joint5" initial_position="0.0"/>
-      <xacro:configure_joint joint_name="openarm_${arm_prefix}joint6" initial_position="0.0"/>
-      <xacro:configure_joint joint_name="openarm_${arm_prefix}joint7" initial_position="0.0"/>
+      <xacro:macro name="configure_hand_joint" params="joint_name">
+        <joint name="${joint_name}">
+          <command_interface name="position"/>
+          <state_interface name="position">
+            <param name="initial_value">0.0</param>
+          </state_interface>
+        </joint>
+      </xacro:macro>
 
-      <xacro:if value="${hand}">
+      <xacro:configure_joint joint_name="${joint_prefix}${arm_prefix}joint1" initial_position="0.0"/>
+      <xacro:configure_joint joint_name="${joint_prefix}${arm_prefix}joint2" initial_position="0.0"/>
+      <xacro:configure_joint joint_name="${joint_prefix}${arm_prefix}joint3" initial_position="0.0"/>
+      <xacro:configure_joint joint_name="${joint_prefix}${arm_prefix}joint4" initial_position="0.0"/>
+      <xacro:configure_joint joint_name="${joint_prefix}${arm_prefix}joint5" initial_position="0.0"/>
+      <xacro:configure_joint joint_name="${joint_prefix}${arm_prefix}joint6" initial_position="0.0"/>
+      <xacro:configure_joint joint_name="${joint_prefix}${arm_prefix}joint7" initial_position="0.0"/>
+
+      <xacro:if value="${ee_has_gripper}">
         <xacro:configure_joint joint_name="openarm_${arm_prefix}finger_joint1" initial_position="0.0" />
+      </xacro:if>
+
+      <xacro:if value="${ee_has_dex_hand}">
+        <xacro:configure_hand_joint joint_name="openarm_${arm_prefix}hand_joint1"/>
+        <xacro:configure_hand_joint joint_name="openarm_${arm_prefix}hand_joint2"/>
+        <xacro:configure_hand_joint joint_name="openarm_${arm_prefix}hand_joint3"/>
+        <xacro:configure_hand_joint joint_name="openarm_${arm_prefix}hand_joint4"/>
+        <xacro:configure_hand_joint joint_name="openarm_${arm_prefix}hand_joint5"/>
+        <xacro:configure_hand_joint joint_name="openarm_${arm_prefix}hand_joint6"/>
       </xacro:if>
 
     </ros2_control>
