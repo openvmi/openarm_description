@@ -1,0 +1,47 @@
+# Copyright 2026 Enactic, Inc.
+# Licensed under the Apache License, Version 2.0
+
+# OpenArm 2.0 OY Motor single-arm preset with no end-effector (prefix openarm_)
+
+robot:
+  name: openarm_v20
+  root_frame: world
+  components:
+  - primary_arm
+
+primary_arm:
+  type: arm
+  enabled: true
+  product: openarm_v2.0
+  config: null
+  inertials: nominal
+  prefix: openarm_
+  connection:
+    parent: world
+    origin: {x: 0.0, y: 0.0, z: 0.0, roll: 0.0, pitch: 0.0, yaw: 0.0}
+  reflect: {x: 1, y: 1, z: 1}
+  limit_override_joints: {}
+
+systems:
+  openarm_hardware_interface:
+    plugin: openarm_hardware/OpenArm_oyHW
+    command_interfaces: [position, velocity, effort, kp, kd]
+    state_interfaces: [position, velocity, effort, kp, kd]
+    params:
+      can_interface: can0
+      can_fd: false
+      hand_type: none
+      gravity_compensation: true
+      gravity_compensation_scale: 0.35
+      can_io_rate: 100.0
+    components:
+      primary_arm:
+        joints: [joint1, joint2, joint3, joint4, joint5, joint6, joint7]
+        idx: [1, 2, 3, 4, 5, 6, 7]
+        control_gains: default
+        init_pos: default
+
+preview:
+  view:
+    eye: {x: 1.62528513, y: -1.61810795, z: 0.78555713}
+    lookat: {x: 0.0, y: 0.0, z: 0.0}

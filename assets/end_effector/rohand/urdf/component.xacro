@@ -1,0 +1,64 @@
+<?xml version="1.0"?>
+<!--
+ROHand dexterous hand component adapter for OpenArm 2.0 preset assembly.
+Wraps urdf/ee/rohand_macro.xacro (meshes/ee/rohand and config/hand/rohand)
+without collapsing the parent arm's link7, and keeps the 6 fixed raw carrier
+joints (hand_joint1..6) for ros2_control.
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:macro name="describe_component" params="component_name component_cfg config_root options out_name">
+    <xacro:property name="empty_dict" value="${dict()}" />
+    <xacro:property name="source_type" value="${component_cfg['type']}" />
+    <xacro:property name="product" value="${component_cfg['product']}" />
+    <xacro:property name="component_config" value="${component_cfg.get('config') or dict()}" lazy_eval="false" />
+    <xacro:property name="component_prefix" value="${component_cfg.get('prefix', '')}" />
+    <xacro:property name="side" value="${component_config.get('side', 'right' if 'right' in component_prefix else 'left')}" lazy_eval="false" />
+    <xacro:property name="root_link_actual" value="${component_prefix + 'rohand_base'}" lazy_eval="false" />
+    <xacro:property
+      name="${out_name}"
+      value="${dict(name=component_name,
+                   source_type=source_type,
+                   component_type='end_effector',
+                   product=product,
+                   config=dict(component_config, side=side),
+                   prefix=component_prefix,
+                   root_link_actual=root_link_actual,
+                   topology=dict(links=dict(base_link=dict(name='rohand_base')), joints=dict()),
+                   reference_points=empty_dict,
+                   joint_origins=empty_dict,
+                   joint_axes=empty_dict,
+                   joint_limits=empty_dict,
+                   joint_mimics=empty_dict,
+                   inertials=empty_dict,
+                   visuals=empty_dict,
+                   collisions=empty_dict,
+                   link_name_map=dict(base_link=root_link_actual),
+                   joint_name_map=empty_dict,
+                   default_mount_parent=root_link_actual,
+                   collapse_empty_end=False,
+                   supports_frame_shift=False,
+                   config_root=config_root)}"
+      scope="parent"
+      lazy_eval="false" />
+  </xacro:macro>
+
+  <xacro:macro name="emit_component" params="component_desc component_runtime options">
+    <xacro:include filename="$(find openarm_description)/urdf/ee/rohand_macro.xacro" />
+    <xacro:property name="prefix" value="${component_desc['prefix']}" />
+    <xacro:property name="arm_prefix" value="${prefix[8:] if prefix.startswith('openarm_') else prefix}" lazy_eval="false" />
+    <xacro:property name="side" value="${component_desc['config']['side']}" lazy_eval="false" />
+    <xacro:property name="origin" value="${component_runtime['resolved_mount_origin']}" lazy_eval="false" />
+    <xacro:property name="xyz_ee" value="${'%s %s %s' % (origin['x'], origin['y'], origin['z'])}" lazy_eval="false" />
+    <xacro:property name="rpy_ee" value="${'%s %s %s' % (origin['roll'], origin['pitch'], origin['yaw'])}" lazy_eval="false" />
+    <xacro:rohand
+      connected_to="${component_runtime['resolved_connected_to']}"
+      arm_prefix="${arm_prefix}"
+      side="${side}"
+      ee_inertials="${xacro.load_yaml('$(find openarm_description)/config/hand/rohand/' + side + '/inertials.yaml')}"
+      ee_joints="${xacro.load_yaml('$(find openarm_description)/config/hand/rohand/' + side + '/joints.yaml')}"
+      xyz_ee="${xyz_ee}"
+      rpy_ee="${rpy_ee}" />
+  </xacro:macro>
+
+</robot>

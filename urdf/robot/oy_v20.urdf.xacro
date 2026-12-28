@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- OpenArm 2.0 geometry with the existing OY motor hardware interface.
+     This path can be selected through openarm_bringup's description_file argument. -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:include filename="$(find openarm_description)/urdf/oy_openarm.urdf.xacro" />
+</robot>
